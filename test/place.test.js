@@ -18,7 +18,7 @@ function load(dir = "") {
   global.document = { documentElement: { dir, appendChild() {} }, createElement: () => probe,
     addEventListener: (t, f) => { on[t] = f; }, removeEventListener: (t) => { delete on[t]; } };
   global.window = { addEventListener: (t, f) => { onWindow[t] = f; }, removeEventListener: (t) => { delete onWindow[t]; } };
-  global.getComputedStyle = (el) => (el.probe ? { getPropertyValue: (p) => probeCss[p] } : rowCss);
+  global.getComputedStyle = (el) => (el.probe ? { getPropertyValue: (p) => probeCss[p] } : { maxHeight: el.cssMax || "none", ...rowCss });
   global.innerWidth = 400; global.innerHeight = 800;
   delete require.cache[FILE];
   require(FILE);
@@ -41,6 +41,13 @@ test("with no room either way it stays between the bars and scrolls", () => {
   assert.strictEqual(load().menu(el, btn(20, 400)).top, 38);
   assert.strictEqual(el.style.maxHeight, "706px");
   assert.strictEqual(el.style.overflowY, "auto");
+});
+
+test("menu keeps a smaller max-height of the element's own", () => {
+  const P = load();
+  const el = { ...box(200, 300), cssMax: "480px" };
+  P.menu(el, { left: 10, right: 60, top: 100, bottom: 140 });
+  assert.strictEqual(el.style.maxHeight, "480px");
 });
 test("at a point, and never past the side", () => {
   assert.deepStrictEqual(load().menu(box(200, 100), { x: 390, y: 200 }), { left: 192, top: 200, up: false });

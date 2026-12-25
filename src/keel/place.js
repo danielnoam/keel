@@ -9,8 +9,9 @@
 // menu() puts a position: fixed element by `at`, a button's rect or a point
 // ({ x, y }): under it, else above it, else as low as fits, never under the
 // status or navigation bar, and scrolling when it's taller than the screen
-// between them. It lines up with at's start edge, by the page's direction
-// (`end`: the other one). Call it once the element is in the page.
+// between them or than its own CSS max-height. It lines up with at's start
+// edge, by the page's direction (`end`: the other one). Call it once the
+// element is in the page.
 //
 // sideRows() is for a mouse only: the wheel moves a row sideways, and at the
 // row's end goes back to the page; a drag pulls it, and the click that ends
@@ -41,7 +42,9 @@
     const safe = safeInsets();
     const head = safe.top + margin, foot = innerHeight - safe.bottom - margin;
     const from = safe.left + margin, to = innerWidth - safe.right - margin;
-    el.style.maxHeight = foot - head + "px";
+    el.style.maxHeight = "";
+    const own = getComputedStyle(el).maxHeight;
+    el.style.maxHeight = Math.min(foot - head, own.endsWith("px") ? parseFloat(own) : Infinity) + "px";
     el.style.overflowY = "auto";
     const w = el.offsetWidth, h = el.offsetHeight;
     const below = a.bottom + gap, above = a.top - gap - h;
