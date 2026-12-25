@@ -68,7 +68,8 @@ change is shown or explained to Daniel first and waits for his OK.
 ## Keeping the notes files right
 
 - A change a person can notice adds a note in `changes/` (see its
-  README). Only a release writes CHANGELOG.md.
+  README; `node tools/note.js fixed "..."` writes it). Only a release
+  writes CHANGELOG.md.
 - A "no" becomes an entry in DROPPED.md with the reason.
 - ARCHITECTURE.md changes in the same commit as the code it describes.
 - Why goes in the commit message and the PR description.
@@ -77,7 +78,8 @@ change is shown or explained to Daniel first and waits for his OK.
 
 - `main` takes pull requests only, merged when the Tests check is green.
 - A merge is a release only when it bumps the version:
-  `node tools/release.js x.y.z` changes APP_VERSION in `src/app.js`, every
+  `node tools/cut-release.js minor` (or `patch`) picks the next free one
+  and runs `tools/release.js`, which changes APP_VERSION in `src/app.js`, every
   `?v=` in `index.html` and `CACHE` in `sw.js`, and folds `changes/` into
   CHANGELOG.md. New feature: minor; fix: patch.
 - The web copy is GitHub Pages from `main` (`pages.yml`, after the

@@ -2,6 +2,37 @@
 
 ## Unreleased
 
+## [0.21.0] - 2026-12-25
+
+### Added
+- `src/keel/syncguard.js`, on `window.Keel.syncguard` and in Node:
+  `guardMissing({ base, here, there, allow })` throws `kind: "missing"`
+  when 100 synced items, or 10 that are a quarter of them, are gone here
+  while the other side still has them; `guardFormat(need, mine, app)`
+  throws `kind: "tooold"` for data a newer format wrote. From Waypage's
+  #459 and #444, where a library read as empty was synced as deletions.
+- `src/keel/place.js`, on `window.Keel.place`: `safeInsets()`,
+  `menu(el, at)` (by a button or a point, clear of the phone's bars) and
+  `sideRows(selector)` (the wheel and a mouse drag move a sideways row).
+  From Waypage's #502 and #478.
+- `motion.js`: `dropIn` / `dropOut`, a menu opening as Android's own do,
+  and its springs as `fast()` / `fastFade()`. A choice beside `popFrom`;
+  nothing changes for an app that doesn't call them.
+- `tools/note.js`, `tools/cut-release.js`, `tools/status.js` and
+  `tools/github.js`, from Waypage: a change's note, the next free version,
+  and where a pull request stands.
+- `tools/match-release.js` and `tools/rebuild-test-builds.js`: Android
+  refuses a test build older than the released app, so a test build takes
+  the latest release's version, and a minor or major release has the open
+  ones built again. The second reads the app's test-builds.yml for which
+  workflows a label builds.
+- Template: both of those in its workflows, and the Pages deploy tries
+  again when GitHub doesn't list the artifact yet.
+- **Apps should**: call both guards from any sync that merges or writes
+  (loading syncguard.js, with its line in sw.js's ASSETS), run
+  match-release.js in every workflow that makes a test build, and
+  rebuild-test-builds.js after a release.
+
 ## [0.20.0] - 2026-11-27
 
 ### Added

@@ -200,5 +200,19 @@ function el(r = { left: 0, top: 0, right: 100, bottom: 50, width: 100, height: 5
     assert.strictEqual(M.sideDrift(side), "translateX(20px)");
   });
 
+  await test("a drop-down grows from 80% out of its button as it fades in, and only fades under reduced motion", async () => {
+    const r = { left: 100, top: 50, right: 300, bottom: 250, width: 200, height: 200 };
+    const M = load().Keel.create({}), a = el(r);
+    await M.dropIn(a, { left: 120, right: 160, top: 10, bottom: 46 });
+    assert.deepStrictEqual(a.calls.map((c) => c.frames[0]), [{ transform: "scale(0.8)", transformOrigin: "40px 0" }, { opacity: 0 }]);
+    assert.ok(a.calls.every((c) => c.cancelled) && !M.busy());
+    const up = el(r);
+    await M.dropOut(up, { left: 120, right: 160, top: 254, bottom: 290 });
+    assert.deepStrictEqual(up.calls[0].frames[1], { transform: "scale(0.8)", transformOrigin: "40px 100%" });
+    const calm = el(r);
+    await load({ reduced: true }).Keel.create({}).dropIn(calm);
+    assert.deepStrictEqual(calm.calls.map((c) => [c.frames, c.opts.duration]), [[[{ opacity: 0 }, { opacity: 1 }], 120]]);
+  });
+
   console.log(passed + " passed");
 })();
