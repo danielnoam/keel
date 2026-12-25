@@ -86,6 +86,18 @@ test("a keel-site in index.html is the build's web address", () => {
   }
 });
 
+test("a test build takes the latest release's version, unless the branch is ahead", () => {
+  const { match } = require(path.join(dir, "tools/match-release.js"));
+  const was = read("src/app.js");
+  assert.strictEqual(match("app-v0.0.9"), "0.1.0");
+  assert.strictEqual(read("src/app.js"), was);
+  assert.strictEqual(match("app-v0.12.0"), "0.12.0");
+  assert.ok(read("src/app.js").includes('const APP_VERSION = "0.12.0"'));
+  fs.writeFileSync(path.join(dir, "src/app.js"), was);
+  for (const bad of ["", "test-x", 'app-v1.79.0"; x']) assert.throws(() => match(bad));
+  for (const f of ["android.yml", "ios.yml", "desktop.yml"]) assert.ok(/npm ci\n[\s\S]{0,300}Match the release's version\n\s+if: github\.ref != 'refs\/heads\/main'/.test(read(".github/workflows/" + f)), f);
+});
+
 test("the Android manifest, iOS project and desktop files tools do their part", () => {
   const { patch } = require(path.join(dir, "tools/android-manifest.js"));
   const xml = '<manifest xmlns:android="x">\n  <application android:allowBackup="true" android:label="a">\n  </application>\n</manifest>';
