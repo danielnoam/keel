@@ -1,5 +1,5 @@
 {
-  "version": "0.23.0",
+  "version": "0.24.0",
   "files": [
     "server.js",
     "src/keel/qr.js",
@@ -14,6 +14,7 @@
     "src/keel/changelog.js",
     "src/keel/syncguard.js",
     "src/keel/place.js",
+    "src/keel/phonebackup.js",
     "src/keel/sw-preview.js",
     "tools/release.js",
     "tools/note.js",

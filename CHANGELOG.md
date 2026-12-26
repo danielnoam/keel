@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## [0.24.0] - 2026-12-26
+
+### Added
+- `"phoneBackup"` in `keel.config.json`: Android's Google backup, on for the
+  folders it names and never for the WebView's storage, where the tokens are.
+  Without it the backup stays off, as before.
+- `src/keel/phonebackup.js` (`Keel.phoneBackup`): writes the app's own copy,
+  secrets already out, for that backup, and finds it on a new phone.
+
 ## [0.23.0] - 2026-12-26
 
 ### Added

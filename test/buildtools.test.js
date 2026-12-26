@@ -29,7 +29,8 @@ test("the settings have defaults from the name, and refuse what a shell shouldn'
   assert.deepStrictEqual([config().keyAlias, config().file, config().testNote], ["old", "TrailNotes", "Mine."]);
   const ask = (k) => spawnSync(process.execPath, [path.join(dir, "tools/app-config.js"), k], { encoding: "utf8" });
   assert.deepStrictEqual([ask("test").stdout, ask("keyAlias").stdout, ask("nope").status], ["android ios\n", "old\n", 1]);
-  for (const bad of [{ file: "a b" }, { keyAlias: "x;rm" }, { file: "../up" }, { test: ["windows"] }, { iconBackground: "red" }, { splashBackground: "#fff; x" }]) { setConfig(bad); assert.throws(() => config()); }
+  for (const bad of [{ file: "a b" }, { keyAlias: "x;rm" }, { file: "../up" }, { test: ["windows"] }, { iconBackground: "red" }, { splashBackground: "#fff; x" },
+    { phoneBackup: "pages" }, { phoneBackup: ["."] }, { phoneBackup: ["../app_webview"] }, { phoneBackup: ["a/../.."] }, { phoneBackup: ["/x"] }, { phoneBackup: ['a" />'] }]) { setConfig(bad); assert.throws(() => config()); }
   setConfig({ iconBackground: "#111111", splashBackgroundDark: "#222222" });
   assert.deepStrictEqual([config().splashBackground, config().splashBackgroundDark], ["#111111", "#222222"]);
   setConfig();
@@ -81,6 +82,22 @@ test("the Android project gets the app's entries, and the cloud backup is off wh
   assert.strictEqual(read("android/app/src/main/after.txt"), "io.github.danielnoam.trailnotes");
   run("android-manifest.js");
   assert.strictEqual(read(xml), once, "a second run changes nothing");
+});
+
+test("phoneBackup names what Google's backup takes, and the WebView's storage is never in it", () => {
+  const xml = "android/app/src/main/AndroidManifest.xml", res = "android/app/src/main/res/xml/";
+  write(xml, '<manifest xmlns:android="x">\n    <application\n        android:allowBackup="true"\n        android:label="a">\n        <activity android:name=".MainActivity" />\n    </application>\n</manifest>\n');
+  setConfig({ phoneBackup: ["library.json", "pages"] });
+  run("android-manifest.js");
+  const once = read(xml), app = /<application\b[^>]*>/.exec(once)[0];
+  for (const a of ['android:allowBackup="true"', 'android:fullBackupContent="@xml/keel_backup"', 'android:dataExtractionRules="@xml/keel_backup_rules"']) assert.strictEqual(app.split(a).length, 2, a);
+  const inc = (f) => [...read(res + f).matchAll(/<include domain="(\w+)" path="([^"]+)" \/>/g)].map((m) => m[1] + ":" + m[2]);
+  for (const f of ["keel_backup.xml", "keel_backup_rules.xml"]) assert.deepStrictEqual(inc(f), ["file:keel-backup", "file:library.json", "file:pages"]);
+  assert.ok(/^<\?xml[^>]*>\n<full-backup-content>[\s\S]*<\/full-backup-content>\n$/.test(read(res + "keel_backup.xml")));
+  assert.ok(/<data-extraction-rules>\s*<cloud-backup>[\s\S]*<\/cloud-backup>\s*<\/data-extraction-rules>/.test(read(res + "keel_backup_rules.xml")) && !read(res + "keel_backup_rules.xml").includes("device-transfer"));
+  run("android-manifest.js");
+  assert.strictEqual(read(xml), once, "a second run changes nothing");
+  setConfig();
 });
 
 test("the iOS project gets the app's keys, its oldest iOS and its changes", () => {
