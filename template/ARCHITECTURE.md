@@ -20,7 +20,7 @@ src/keel/releases.js the update check and test builds (from keel)
 src/keel/update.js   the update bar: on Android, Update downloads the APK and opens the installer; on the desktop app Tauri's updater installs and restarts (once the release has signed files); elsewhere the browser has it (from keel)
 src/keel/motion.js   springs and moves, made in app.js (from keel)
 src/keel/sw-preview.js  the service worker's half of a test build (from keel)
-test/run-all.js      runs every test/*.test.js
+test/run-all.js      runs every test/*.test.js (from keel)
 test/app.test.js     index.html, sw.js's ASSETS and the version agree
 test/i18n.test.js    every language's table has the words the code uses (keel's check)
 test/csp.test.js     the policy and the code under it (keel's check)

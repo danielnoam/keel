@@ -26,6 +26,10 @@ serves straight from the repo and the native builds need no extra step.
 | `src/keel/syncguard.js` | What a sync checks before it believes this device, on `window.Keel.syncguard` (and in Node): `guardMissing()` stops one where a big share of what was synced is missing here, `guardFormat()` one whose data a newer release wrote. Each app keeps its merge, its words and what it asks |
 | `src/keel/place.js` | On `window.Keel.place`: `menu(el, at)` puts a menu by its button or a point, clear of the phone's status and navigation bars (`safeInsets()`); `sideRows(selector)` lets a mouse's wheel and drag move rows that hide their scroll bar |
 | `src/keel/phonebackup.js` | On `window.Keel.phoneBackup`: the copy of the app, secrets already out, that Android's Google backup takes when `keel.config.json` has `"phoneBackup"`; found again on a new phone |
+| `src/keel/lock.js` | What an app lock's strength rests on, on `window.Keel.lock.create({ read, write })`: the passcode as a slow salted hash (PBKDF2), checked, and the wait after five wrong ones. A record is checked the way it was made. Each app keeps its screen, fingerprint or face, and where the record is stored |
+| `src/keel/setuplink.js` | On `window.Keel.setupLink`: the link (or QR code) that connects another device to the same sync. `make()`, `read()`, and `take()`, which gets the token out of the address bar first. Each app asks before it connects |
+| `src/keel/share.js` | Things out of the app, on `window.Keel.share`: `send()` is the share sheet, `save()` a file by the phone's share sheet, the desktop app's Save dialog or a browser's download. The phone apps need `@capacitor/share` |
+| `src/keel/mcp.js` | An MCP server's protocol half, for Node and Workers: `create({ tools, call, ... })` answers a message, `stdio()` serves it to a local AI app. Never loaded by the page |
 | `src/keel/sw-preview.js` | The service worker's half of a test build in the browser (`importScripts`): that commit's files, the Back to the release bar |
 | `tools/release.js` | `node tools/release.js x.y.z`: bumps APP_VERSION, `?v=` tags and the sw.js cache, folds `changes/*.md` into CHANGELOG.md. `withPending()` is CHANGELOG.md as a build ships it, with what's merged and not released yet on top as `## [Unreleased]` |
 | `tools/note.js` | `node tools/note.js fixed "..."`: adds a line to this branch's `changes/<branch>.md`; with nothing, checks it |
@@ -46,9 +50,10 @@ serves straight from the repo and the native builds need no extra step.
 | `tools/test-build.sh` | A labelled pull request's build on its `test-<branch>` pre-release |
 | `tools/android-version.js` | Stamps APP_VERSION into the Android project's versionCode |
 | `tools/keel-sync.js` | Pulls a keel release into an app and checks it |
-| `tools/keel-checks.js` | Checks for an app's tests: WCAG contrast between theme tokens read from its CSS, its Content-Security-Policy and the code under it, each language's table against the words the code uses (missing, stale, broken `{name}`) and UI text set from an English literal, RULES.md's motion rules in its CSS (curves are tokens, nothing animates font-size, padding or margin), long fixed waits in its tests, and dead code (CSS classes and functions nothing uses, a function defined in two files) |
+| `tools/keel-checks.js` | Checks for an app's tests: WCAG contrast between theme tokens read from its CSS, its Content-Security-Policy and the code under it, each language's table against the words the code uses (missing, stale, broken `{name}`) and UI text set from an English literal, RULES.md's motion rules in its CSS (curves are tokens, nothing animates font-size, padding or margin), long fixed waits in its tests, dead code (CSS classes and functions nothing uses, a function defined in two files), left and right in CSS that don't turn round in Hebrew, and rules that bring the system's scroll bar back |
 | `RULES.md` | The rules that stop bugs and drift: every language and screen, motion, components, looks that read as machine-made, nothing left behind, words, saving, state, timers, tests. The app's own DESIGN.md and CONTRIBUTING.md name its classes and helpers |
 | `test/keel.test.js` | Fails an app's tests if a keel file was edited there |
+| `test/run-all.js` | Runs every `test/*.test.js`, each in its own process; `TEST_SHARD=i/n` runs one slice |
 | `.claude/skills/github-pages` | The GitHub Pages skill |
 
 `keel.files.json` is that list, with keel's version.

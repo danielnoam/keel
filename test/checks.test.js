@@ -3,7 +3,7 @@ const assert = require("assert");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { contrast, csp, i18n, motion, waits, unused } = require("../tools/keel-checks.js");
+const { contrast, csp, i18n, motion, waits, unused, rtl, scrollbars } = require("../tools/keel-checks.js");
 
 let passed = 0;
 function test(name, fn) {
@@ -173,6 +173,19 @@ test("i18n.literals: English set straight into the UI is found, t() and en-only 
     assert.deepStrictEqual(i18n.literals([f]).map((x) => [x.line, x.text]),
       [[1, "Saved"], [3, "Read the original"], [5, "Page "], [8, "Delete it?"], [9, "Search"]]);
   } finally { fs.unlinkSync(f); }
+});
+
+test("rtl.check: physical sides are found, centring, auto and the allowed ones pass", () => {
+  const css = `.a { margin-left: 8px; color: red } /* .b { right: 0 } */
+.c { left: 50%; right: auto; text-align: center } .d { text-align: left }
+@media (min-width: 600px) { .e { right: 0 } } .chart { left: 0 } .f { margin-inline-start: 1px; border-left-color: red } .bar { left: 0; right: 0; bottom: 0 }`;
+  assert.deepStrictEqual(rtl.check(css, { allowed: [/\.chart\b/] }),
+    [".a { margin-left: 8px }", ".d { text-align: left }", ".e { right: 0 }", ".f { border-left-color: red }"]);
+});
+
+test("scrollbars.check: thin is found, none, auto and the @supports fallback pass", () => {
+  assert.deepStrictEqual(scrollbars.check(`.a { scrollbar-width: none } .b { scrollbar-width: thin; }
+@supports not selector(::-webkit-scrollbar) { * { scrollbar-width: thin } .x { color: red } }`), ["thin"]);
 });
 
 console.log(passed + " passed");
