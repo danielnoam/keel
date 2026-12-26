@@ -1,5 +1,5 @@
 {
-  "version": "0.21.0",
+  "version": "0.22.0",
   "files": [
     "server.js",
     "src/keel/qr.js",
@@ -22,7 +22,14 @@
     "tools/status.js",
     "tools/match-release.js",
     "tools/rebuild-test-builds.js",
+    "tools/app-config.js",
+    "tools/build-www.js",
+    "tools/android-manifest.js",
     "tools/android-version.js",
+    "tools/ios-project.js",
+    "tools/desktop-files.js",
+    "tools/sign-apk.sh",
+    "tools/test-build.sh",
     "tools/unreleased.js",
     "tools/keel-sync.js",
     "tools/keel-checks.js",

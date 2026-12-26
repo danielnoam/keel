@@ -2,10 +2,33 @@
 
 ## Unreleased
 
+## [0.22.0] - 2026-12-26
+
+### Added
+- The build tools, which were copies in every app that drifted apart:
+  `tools/build-www.js`, `tools/android-manifest.js`, `tools/ios-project.js`,
+  `tools/desktop-files.js`, `tools/sign-apk.sh` and `tools/test-build.sh`.
+  An app's name and switches come from `keel.config.json` through the new
+  `tools/app-config.js`; its own code goes in `tools/app-build.js`.
+- From Waypage, for every app: `sign-apk.sh` says so when the keystore has no
+  key under the app's alias, and can make an APK per CPU type
+  (`perCpuApks`); a word in a pull request's title can ask for a test build
+  (`testTitle`).
+- `keel-sync.js` stops before writing over a file the app has of its own.
+
+**An app must, before syncing this:** move what's its own in those six files
+to `tools/app-build.js`, then sync with `--force`. An older app's own
+keel-sync.js doesn't stop for this, so its files are simply replaced.
+
 ### Fixed
 - Template: a merge to main no longer cancels main's build that is still
   running, which could be a release's (`android.yml`, `desktop.yml`,
   `ios.yml`). From LifeLog, which lost two releases that way.
+- `test-build.sh`: `test-desktop` alone waited 20 minutes for a Linux build
+  that no longer runs and failed; `test-linux` alone published nothing; and
+  the notes of a `test` build promised an IPA nobody was building.
+- `unreleased.js`: the newest build of main is the one that started last,
+  not the one that finished last, now that builds of main can overlap.
 
 ## [0.21.0] - 2026-12-25
 

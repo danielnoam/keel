@@ -20,12 +20,12 @@ test("a build's note", () => {
 test("the newest artifact of main, not a branch's or an expired one", () => {
   const list = [
     { name: "unreleased-android", created_at: "2026-11-03T00:00:00Z", expired: true, workflow_run: { id: 1, head_branch: "main" } },
-    { name: "unreleased-android", created_at: "2026-11-02T00:00:00Z", workflow_run: { id: 2, head_branch: "main" } },
-    { name: "unreleased-android", created_at: "2026-11-04T00:00:00Z", workflow_run: { id: 3, head_branch: "fix/x" } },
     { name: "unreleased-android", created_at: "2026-11-01T00:00:00Z", workflow_run: { id: 4, head_branch: "main" } },
+    { name: "unreleased-android", created_at: "2026-11-04T00:00:00Z", workflow_run: { id: 3, head_branch: "fix/x" } },
+    { name: "unreleased-android", created_at: "2026-11-02T00:00:00Z", workflow_run: { id: 2, head_branch: "main" } }, // an older build that finished last
     { name: "unreleased-windows", created_at: "2026-11-05T00:00:00Z", workflow_run: { id: 5, head_branch: "main" } },
   ];
-  assert.strictEqual(U.newest(list, "android").workflow_run.id, 2);
+  assert.strictEqual(U.newest(list, "android").workflow_run.id, 4);
   assert.strictEqual(U.newest(list, "windows").workflow_run.id, 5);
   assert.strictEqual(U.newest([], "android"), null);
 });

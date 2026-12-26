@@ -39,8 +39,8 @@ Trade-offs. The page's Content-Security-Policy stays strict
 
 **Every platform.** It works in a browser, in the phone apps and in the
 desktop app, at phone and desktop width. A native plugin or permission is
-added in `package.json` and `tools/android-manifest.js` /
-`tools/ios-project.js` / `src-tauri/`, with its reason beside it.
+added in `package.json` and `tools/app-build.js` /
+`src-tauri/`, with its reason beside it.
 
 **English and Hebrew.** Every word the app shows goes through `t()` (or
 `data-t` in index.html) in English, and its Hebrew goes in

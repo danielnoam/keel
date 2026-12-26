@@ -44,6 +44,16 @@ test("a local edit fails --check and stops the next sync", () => {
   assert.strictEqual(read(app, "server.js"), "two");
 });
 
+test("a file keel gains doesn't write over the app's own, unless it's the same or forced", () => {
+  const app = dir({ "tools/build.js": "mine", "tools/same.js": "same" });
+  sync(keel("0.1.0", { "server.js": "one" }), { root: app });
+  const next = keel("0.2.0", { "server.js": "two", "tools/build.js": "keel's", "tools/same.js": "same" });
+  assert.throws(() => sync(next, { root: app }), /now has tools\/build\.js, and this app has its own/);
+  assert.deepStrictEqual([read(app, "tools/build.js"), read(app, "server.js")], ["mine", "one"]);
+  sync(next, { root: app, force: true });
+  assert.strictEqual(read(app, "tools/build.js"), "keel's");
+});
+
 test("line endings alone are not an edit", () => {
   const app = dir({});
   sync(keel("0.1.0", { "server.js": "a\nb\n" }), { root: app });
