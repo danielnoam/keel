@@ -90,7 +90,9 @@ const LOOK = {
     return { content: B.views.doc.trips.some((t) => t.name === "Kept trip") && B.views.doc.places.length === 1, shown: document.body.innerText.includes("Kept trip"), look: g.appearance.theme === "dark", token: !!g.sync.token, key: g.providers.google.key };
   },
 };
-const see = async (what) => { let s; for (let i = 0; i < 15; i++) { try { s = await js(LOOK[APP]); if (s && s.content) break; } catch (e) { s = { error: e.message }; } await sleep(1000); } console.log(what, JSON.stringify(s)); return s; };
+// Until the page shows it (and sync, where it should be on), then a little longer, as a person would stay.
+const see = async (what, token = true) => { let s; for (let i = 0; i < 25; i++) { try { s = await js(LOOK[APP]); if (s && s.content && s.shown !== false && (!token || s.token)) break; } catch (e) { s = { error: e.message }; } await sleep(1000); }
+  await sleep(4000); console.log(what, JSON.stringify(s)); return s; };
 
 async function seed() {
   start();
@@ -123,7 +125,7 @@ const backup = (params) => {
   const out = sh("bmgr backupnow " + PKG); console.log(out.trim());
   assert.ok(new RegExp(PKG + " with result: Success").test(out), "backup failed");
 };
-const inBackup = () => sh(`cd /data; for f in $(find / -path /proc -prune -o -type f -name '${PKG}' -print 2>/dev/null | grep -i backup) $(find /data /cache -type f -path '*ackup*${PKG}*' 2>/dev/null); do echo "FILE $f"; tar tf $f 2>/dev/null; echo "TOKENS $(grep -ac SECRETtoken $f)"; done`);
+const inBackup = () => sh(`for f in $(find /data/data/com.android.localtransport /data/user_de/0/com.android.localtransport /data/cache /cache -type f -name '${PKG}' 2>/dev/null); do echo "FILE $f"; tar tf $f 2>&1; echo "TOKENS $(grep -ac SECRETtoken $f)"; done`);
 const wipeBackup = () => sh(`bmgr wipe com.android.localtransport/.LocalTransport ${PKG}`);
 async function newPhone() {
   console.log("uninstall", adb("uninstall", PKG).trim());
@@ -143,18 +145,34 @@ async function test(name, fn) {
 
 console.log(sh("getprop ro.build.type").trim(), sh("dumpsys webviewupdate | grep -i current").trim());
 sh("svc wifi disable; svc data disable"); // the made-up token goes nowhere
+// Android 11's image has a WebView from 2020 that LifeLog and Tripboard don't
+// run on, so there only Android's part is tried: which files go and come back.
+if (API < 31 && APP !== "waypage") {
+  await test("Google's backup takes the app's copy and nothing else", async () => {
+    install("new.apk"); start(); await sleep(8000); await home();
+    const own = sh(`stat -c %u:%g ${DATA}`).trim();
+    sh(`mkdir -p ${DATA}/files/keel-backup ${DATA}/app_webview ${DATA}/shared_prefs; echo '{"kept":1}' > ${DATA}/files/keel-backup/copy.json; for f in app_webview/planted shared_prefs/planted.xml files/planted; do echo ${TOKEN} > ${DATA}/$f; done; chown -R ${own} ${DATA}/files ${DATA}/app_webview ${DATA}/shared_prefs; restorecon -R ${DATA}`);
+    backup("is_encrypted=true");
+    const what = inBackup(); console.log(what);
+    assert.ok(what.includes("keel-backup/copy.json") && !/app_webview|shared_prefs|\/sp\/|planted|TOKENS [1-9]/.test(what));
+    await newPhone();
+    assert.strictEqual(sh(`cat ${DATA}/files/keel-backup/copy.json`).trim(), '{"kept":1}');
+    assert.ok(!sh(`grep -rl SECRETtoken ${DATA} 2>/dev/null`).trim());
+  });
+  process.exit(failed ? 1 : 0);
+}
 install("old.apk");
 let before;
 await test("today's release has data and sync connected", async () => { before = await seed(); });
 
 if (APP === "waypage") await test("a backup made by today's release, restored into the new one: the token stays out", async () => {
-  await stop();
+  await home();
   backup("");
   const what = inBackup(); console.log(what.split("\n").slice(0, 25).join("\n"));
-  assert.ok(/TOKENS [1-9]/.test(what) || what.includes("app_webview"), "expected today's backup to hold the WebView's storage");
+  assert.ok(what.includes("app_webview"), "expected today's backup to hold the WebView's storage");
   await newPhone();
   start();
-  const s = await see("new phone, old backup");
+  const s = await see("new phone, old backup", false);
   assert.ok(s.content && !s.token);
   wipeBackup();
   adb("uninstall", PKG); install("old.apk"); before = await seed();
@@ -183,12 +201,12 @@ for (const [name, params] of [["Google's backup", "is_encrypted=true"], ...(API 
     await newPhone();
     assert.ok(!sh(`ls ${DATA}`).includes("app_webview"), "the WebView's storage came along");
     start();
-    const s = await see("new phone");
+    const s = await see("new phone", false);
     assert.ok(s.content && s.look !== false && !s.token && !s.key, "the new phone");
     if (APP === "waypage") assert.strictEqual(s.server, "http://192.168.1.5|");
     assert.ok(!sh(`grep -rl SECRETtoken ${DATA} 2>/dev/null`).trim(), "the token is on the new phone");
     await stop(); start();
-    assert.ok((await see("opened again")).content);
+    assert.ok((await see("opened again", false)).content);
   });
 }
 console.log(failed ? "\n" + failed + " FAILED" : "\nall passed");
