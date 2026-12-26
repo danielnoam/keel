@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed
+- Template: a merge to main no longer cancels main's build that is still
+  running, which could be a release's (`android.yml`, `desktop.yml`,
+  `ios.yml`). From LifeLog, which lost two releases that way.
+
 ## [0.21.0] - 2026-12-25
 
 ### Added

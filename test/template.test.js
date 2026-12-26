@@ -98,6 +98,10 @@ test("a test build takes the latest release's version, unless the branch is ahea
   for (const f of ["android.yml", "ios.yml", "desktop.yml"]) assert.ok(/npm ci\n[\s\S]{0,300}Match the release's version\n\s+if: github\.ref != 'refs\/heads\/main'/.test(read(".github/workflows/" + f)), f);
 });
 
+test("a merge never cancels main's build, which may be a release's", () => {
+  for (const f of ["android", "ios", "desktop"]) assert.ok(read(".github/workflows/" + f + ".yml").includes("group: " + f + "-${{ github.ref == 'refs/heads/main' && github.run_id || github.ref }}"), f);
+});
+
 test("the Android manifest, iOS project and desktop files tools do their part", () => {
   const { patch } = require(path.join(dir, "tools/android-manifest.js"));
   const xml = '<manifest xmlns:android="x">\n  <application android:allowBackup="true" android:label="a">\n  </application>\n</manifest>';
