@@ -7,7 +7,7 @@
 ### Added
 - `"phoneBackup"` in `keel.config.json`: Android's Google backup, on for the
   folders it names and never for the WebView's storage, where the tokens are.
-  Without it the backup stays off, as before.
+  A phone-to-phone move gets the same folders and no more. Without it the backup stays off, as before.
 - `src/keel/phonebackup.js` (`Keel.phoneBackup`): writes the app's own copy,
   secrets already out, for that backup, and finds it on a new phone.
 

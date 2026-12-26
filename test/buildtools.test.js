@@ -92,9 +92,10 @@ test("phoneBackup names what Google's backup takes, and the WebView's storage is
   const once = read(xml), app = /<application\b[^>]*>/.exec(once)[0];
   for (const a of ['android:allowBackup="true"', 'android:fullBackupContent="@xml/keel_backup"', 'android:dataExtractionRules="@xml/keel_backup_rules"']) assert.strictEqual(app.split(a).length, 2, a);
   const inc = (f) => [...read(res + f).matchAll(/<include domain="(\w+)" path="([^"]+)" \/>/g)].map((m) => m[1] + ":" + m[2]);
-  for (const f of ["keel_backup.xml", "keel_backup_rules.xml"]) assert.deepStrictEqual(inc(f), ["file:keel-backup", "file:library.json", "file:pages"]);
+  const all = ["file:keel-backup", "file:library.json", "file:pages"];
+  assert.deepStrictEqual([inc("keel_backup.xml"), inc("keel_backup_rules.xml")], [all, [...all, ...all]]);
   assert.ok(/^<\?xml[^>]*>\n<full-backup-content>[\s\S]*<\/full-backup-content>\n$/.test(read(res + "keel_backup.xml")));
-  assert.ok(/<data-extraction-rules>\s*<cloud-backup>[\s\S]*<\/cloud-backup>\s*<\/data-extraction-rules>/.test(read(res + "keel_backup_rules.xml")) && !read(res + "keel_backup_rules.xml").includes("device-transfer"));
+  assert.ok(/<data-extraction-rules>\s*<cloud-backup>[\s\S]*<\/cloud-backup>\s*<device-transfer>[\s\S]*<\/device-transfer>\s*<\/data-extraction-rules>/.test(read(res + "keel_backup_rules.xml")));
   run("android-manifest.js");
   assert.strictEqual(read(xml), once, "a second run changes nothing");
   setConfig();
