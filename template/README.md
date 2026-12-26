@@ -42,7 +42,7 @@ Once, when the repo is new:
 
 The app id is `__APPID__` and the repo is assumed to be
 `__OWNER__/__SLUG__`: if it's named differently, change `src-tauri/tauri.conf.json`'s
-two GitHub addresses and the fallback in `tools/desktop-files.js`.
+two GitHub addresses.
 
 ## Features
 
