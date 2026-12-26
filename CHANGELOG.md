@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+## [0.25.0] - 2026-12-26
+
+### Added
+- `"steps"` in `keel.config.json`: an app's own commands at six places in the
+  shared workflows (`tools/app-config.js` lists them).
+- `tools/sign-ipa.sh` and `"iosEntitlements"`: an iOS app's extensions are
+  signed with their own entitlements.
+- `"unreleasedWindows"`: which file of the desktop build the unreleased
+  channel serves. A signed `<file>.exe` is kept for it too.
+- `test-builds-wait: false` for `keel-android.yml` and `keel-ios.yml`: a test
+  build doesn't wait for the tests. main's always does.
+- A pull request opened with `testTitle`'s words in its title gets its test
+  build at once, with no push after.
+
+### Fixed
+- `keel-ios.yml`: a merge that isn't a release no longer replaces the
+  release's IPA with unreleased code. Run by hand it still attaches.
+- `keel-ios.yml`: a failed Xcode build stops at the build, and prints the
+  compiler's errors.
+- `@capacitor/assets` is pinned.
+
 ## [0.24.0] - 2026-12-26
 
 ### Added

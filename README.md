@@ -41,6 +41,7 @@ serves straight from the repo and the native builds need no extra step.
 | `tools/ios-project.js` | The generated iOS project: the version, and the app's own Info.plist keys, oldest iOS and file changes |
 | `tools/desktop-files.js` | The desktop app's files under fixed names, and the updater's latest.json |
 | `tools/sign-apk.sh` | Signs the APK with the release key (checked for the right alias) or a throwaway one; one APK per CPU type if the app asks |
+| `tools/sign-ipa.sh` | Signs the iOS app ad hoc, each extension with its own entitlements (`"iosEntitlements"`), checking the App Group survived |
 | `tools/test-labels.js` | Which platforms a pull request's labels ask a test build of: the shared workflows' gate, and what test-builds.yml starts |
 | `tools/test-build.sh` | A labelled pull request's build on its `test-<branch>` pre-release |
 | `tools/android-version.js` | Stamps APP_VERSION into the Android project's versionCode |
@@ -105,8 +106,13 @@ labels start them by name, and the app needs its own `tests.yml` with
 `workflow_call`. No `concurrency` in the caller: keel's has it. They are the
 app's own files, not `uses: danielnoam/keel/...`: the secrets stay in its
 repo, a build never depends on another one, and `test/keel.test.js` checks
-them like the rest. There is no place yet for an app's own build steps
-(LifeLog's widgets, Waypage's speech engine).
+them like the rest.
+
+An app's own build steps are commands in `keel.config.json`'s `"steps"`
+(LifeLog's widget tests, Waypage's speech engine), and its iOS extensions'
+entitlements are `"iosEntitlements"`; `tools/app-config.js` says when each
+runs. `with: { test-builds-wait: false }` in `android.yml` or `ios.yml`
+starts a test build without waiting for the tests.
 
 ## Starting a new app
 

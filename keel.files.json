@@ -1,5 +1,5 @@
 {
-  "version": "0.24.0",
+  "version": "0.25.0",
   "files": [
     "server.js",
     "src/keel/qr.js",
@@ -30,6 +30,7 @@
     "tools/ios-project.js",
     "tools/desktop-files.js",
     "tools/sign-apk.sh",
+    "tools/sign-ipa.sh",
     "tools/test-build.sh",
     "tools/test-labels.js",
     "tools/unreleased.js",

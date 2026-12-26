@@ -8,7 +8,7 @@ name: Template native builds
 
 on:
   pull_request:
-    paths: ["template/**", "tools/keel-new.js", "tools/app-config.js", "tools/build-www.js", "tools/android-*.js", "tools/ios-project.js", "tools/desktop-files.js", "tools/sign-apk.sh", ".github/workflows/template-native.yml"]
+    paths: ["template/**", "tools/keel-new.js", "tools/app-config.js", "tools/build-www.js", "tools/android-*.js", "tools/ios-project.js", "tools/desktop-files.js", "tools/sign-*.sh", ".github/workflows/template-native.yml"]
   workflow_dispatch:
 
 permissions:
