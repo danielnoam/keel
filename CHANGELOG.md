@@ -2,6 +2,34 @@
 
 ## Unreleased
 
+## [0.24.0] - 2026-12-26
+
+### Added
+- `"phoneBackup"` in `keel.config.json`: Android's Google backup, on for the
+  folders it names and never for the WebView's storage, where the tokens are.
+  A phone-to-phone move gets the same folders and no more. Without it the backup stays off, as before.
+- `src/keel/phonebackup.js` (`Keel.phoneBackup`): writes the app's own copy,
+  secrets already out, for that backup, and finds it on a new phone.
+
+## [0.23.0] - 2026-12-26
+
+### Added
+- The build workflows, for an app that asks for them with
+  `"use": ["workflows"]` in `keel.config.json`: `keel-android.yml`,
+  `keel-desktop.yml`, `keel-ios.yml` and `keel-pages.yml`, which the app's own
+  small `android.yml` and so on call, and `test-builds.yml` and
+  `auto-merge.yml` whole. They are files in the app like every other shared
+  one, so its secrets never leave its repo. Tripboard tries them first.
+- `tools/test-labels.js`: which builds a pull request's labels ask for, once
+  instead of in each workflow and in `test-build.sh`.
+- `keel.config.json`: `iconBackground`, `splashBackground`,
+  `splashBackgroundDark` and `releaseNote`.
+- `keel-sync.js`: optional groups of files (`optional` in keel.files.json).
+
+**To take the workflows:** sync once for the new `keel-sync.js`, add
+`"use": ["workflows"]`, make the app's workflows call keel's (README.md), then
+sync again with `--force`.
+
 ## [0.22.0] - 2026-12-26
 
 ### Added

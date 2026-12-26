@@ -25,6 +25,7 @@ serves straight from the repo and the native builds need no extra step.
 | `src/keel/changelog.js` | The app's CHANGELOG.md read for its What's new and changelog screens, on `window.Keel.changelog`: `parse(md)` into versions of headed lists, `load(url)` (cached, tried again after a failure), `mine(entries, version)` (the `## [Unreleased]` a build of main ships on top, else the version's own), `between(entries, from, to)` for what an update brings. Each app keeps its screens and words |
 | `src/keel/syncguard.js` | What a sync checks before it believes this device, on `window.Keel.syncguard` (and in Node): `guardMissing()` stops one where a big share of what was synced is missing here, `guardFormat()` one whose data a newer release wrote. Each app keeps its merge, its words and what it asks |
 | `src/keel/place.js` | On `window.Keel.place`: `menu(el, at)` puts a menu by its button or a point, clear of the phone's status and navigation bars (`safeInsets()`); `sideRows(selector)` lets a mouse's wheel and drag move rows that hide their scroll bar |
+| `src/keel/phonebackup.js` | On `window.Keel.phoneBackup`: the copy of the app, secrets already out, that Android's Google backup takes when `keel.config.json` has `"phoneBackup"`; found again on a new phone |
 | `src/keel/sw-preview.js` | The service worker's half of a test build in the browser (`importScripts`): that commit's files, the Back to the release bar |
 | `tools/release.js` | `node tools/release.js x.y.z`: bumps APP_VERSION, `?v=` tags and the sw.js cache, folds `changes/*.md` into CHANGELOG.md. `withPending()` is CHANGELOG.md as a build ships it, with what's merged and not released yet on top as `## [Unreleased]` |
 | `tools/note.js` | `node tools/note.js fixed "..."`: adds a line to this branch's `changes/<branch>.md`; with nothing, checks it |
@@ -40,6 +41,7 @@ serves straight from the repo and the native builds need no extra step.
 | `tools/ios-project.js` | The generated iOS project: the version, and the app's own Info.plist keys, oldest iOS and file changes |
 | `tools/desktop-files.js` | The desktop app's files under fixed names, and the updater's latest.json |
 | `tools/sign-apk.sh` | Signs the APK with the release key (checked for the right alias) or a throwaway one; one APK per CPU type if the app asks |
+| `tools/test-labels.js` | Which platforms a pull request's labels ask a test build of: the shared workflows' gate, and what test-builds.yml starts |
 | `tools/test-build.sh` | A labelled pull request's build on its `test-<branch>` pre-release |
 | `tools/android-version.js` | Stamps APP_VERSION into the Android project's versionCode |
 | `tools/keel-sync.js` | Pulls a keel release into an app and checks it |
@@ -73,6 +75,38 @@ defaults (`tools/app-config.js` lists them): Waypage's key is under another
 alias, for one. What takes code (manifest entries, Info.plist keys, a change
 to the bundled page) goes in the app's own `tools/app-build.js`, which keel
 never writes.
+
+### The build workflows
+
+Optional: `"use": ["workflows"]` in `keel.config.json` brings the files of
+`workflows/` into the app's `.github/workflows/`. The app keeps a small
+workflow per platform that says when it runs and what it may do, and calls
+keel's:
+
+```yaml
+name: Android app
+on:
+  push:
+    branches: ["**"]
+    paths-ignore: ["**.md", "test/**"]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: read
+  actions: write
+jobs:
+  android:
+    uses: ./.github/workflows/keel-android.yml
+    secrets: inherit
+```
+
+It must be `android.yml`, `ios.yml`, `desktop.yml` and `pages.yml`, since
+labels start them by name, and the app needs its own `tests.yml` with
+`workflow_call`. No `concurrency` in the caller: keel's has it. They are the
+app's own files, not `uses: danielnoam/keel/...`: the secrets stay in its
+repo, a build never depends on another one, and `test/keel.test.js` checks
+them like the rest. There is no place yet for an app's own build steps
+(LifeLog's widgets, Waypage's speech engine).
 
 ## Starting a new app
 
