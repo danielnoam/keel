@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+## [0.26.0] - 2026-12-26
+
+### Added
+- `src/keel/lock.js` (`Keel.lock`): an app lock's passcode hash, its check and
+  the wait after wrong ones, from Waypage and LifeLog. It checks a record the
+  way it was made, so a lock that's set stays set.
+- `src/keel/setuplink.js` (`Keel.setupLink`): the link that connects another
+  device to the same sync, made, read and taken out of the address bar.
+- `src/keel/share.js` (`Keel.share`): the share sheet, and a file saved out of
+  the app on a phone, a computer or in a browser. An app that uses it on phones
+  adds `@capacitor/share`.
+- `src/keel/mcp.js`: the protocol half of an MCP server, from LifeLog's bridge
+  and Tripboard's. Closing stdin waits for the answers still being made.
+- `keel-checks.js`: `rtl.check` (left and right in CSS) and `scrollbars.check`.
+- `test/run-all.js` is shared, with Waypage's slices (`TEST_SHARD`). An app with
+  its own copy syncs once with `--force`.
+
 ## [0.25.0] - 2026-12-26
 
 ### Added

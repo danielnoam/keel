@@ -1,5 +1,5 @@
 {
-  "version": "0.25.0",
+  "version": "0.26.0",
   "files": [
     "server.js",
     "src/keel/qr.js",
@@ -15,6 +15,10 @@
     "src/keel/syncguard.js",
     "src/keel/place.js",
     "src/keel/phonebackup.js",
+    "src/keel/lock.js",
+    "src/keel/setuplink.js",
+    "src/keel/share.js",
+    "src/keel/mcp.js",
     "src/keel/sw-preview.js",
     "tools/release.js",
     "tools/note.js",
@@ -37,6 +41,7 @@
     "tools/keel-sync.js",
     "tools/keel-checks.js",
     "test/keel.test.js",
+    "test/run-all.js",
     ".claude/skills/github-pages/SKILL.md",
     "RULES.md"
   ],
