@@ -1,0 +1,41 @@
+name: Phone backup on an emulator
+on:
+  push:
+    branches: [test/phone-backup-emulator]
+permissions:
+  contents: read
+concurrency: { group: emulator, cancel-in-progress: true }
+jobs:
+  emu:
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [waypage, lifelog, tripboard]
+        api: [30, 34]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env: { GH_TOKEN: "${{ github.token }}", APP: "${{ matrix.app }}", API: "${{ matrix.api }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node emu/get.mjs
+      - name: Start the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+          export PATH=$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH
+          echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH
+          IMG="system-images;android-$API;google_apis;x86_64"
+          yes | sdkmanager --install "$IMG" emulator platform-tools > /dev/null || true
+          echo no | avdmanager create avd -n t -k "$IMG" -d pixel_5 --force
+          nohup emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 -partition-size 6000 > emu.log 2>&1 &
+          timeout 400 bash -c 'adb wait-for-device; until [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = 1 ]; do sleep 2; done'
+          adb root; sleep 3; adb wait-for-device
+          adb shell settings put global package_verifier_enable 0
+      - run: node emu/run.mjs
+      - if: always()
+        run: adb exec-out screencap -p > last.png || true; adb logcat -d -t 3000 | grep -iE "backup|FullBackup|chromium.*error" | tail -80 || true
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "last-${{ matrix.app }}-${{ matrix.api }}", path: last.png, if-no-files-found: ignore }
