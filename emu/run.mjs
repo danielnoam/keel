@@ -147,16 +147,22 @@ console.log(sh("getprop ro.build.type").trim(), sh("dumpsys webviewupdate | grep
 sh("svc wifi disable; svc data disable"); // the made-up token goes nowhere
 // Android 11's image has a WebView from 2020 that LifeLog and Tripboard don't
 // run on, so there only Android's part is tried: which files go and come back.
-if (API < 31 && APP !== "waypage") {
+if (API < 31) {
+  if (APP === "waypage") await test("why the app stops here", async () => {
+    install("old.apk"); start(); await js(async () => { await window.Waypage.store.ready; return 1; });
+    console.log("webview", await js(() => navigator.userAgent.match(/Chrome\/\S+/)[0] + " replaceChildren: " + typeof Element.prototype.replaceChildren));
+    adb("uninstall", PKG);
+  });
   await test("Google's backup takes the app's copy and nothing else", async () => {
     install("new.apk"); start(); await sleep(8000); await home();
     const own = sh(`stat -c %u:%g ${DATA}`).trim();
-    sh(`mkdir -p ${DATA}/files/keel-backup ${DATA}/app_webview ${DATA}/shared_prefs; echo '{"kept":1}' > ${DATA}/files/keel-backup/copy.json; for f in app_webview/planted shared_prefs/planted.xml files/planted; do echo ${TOKEN} > ${DATA}/$f; done; chown -R ${own} ${DATA}/files ${DATA}/app_webview ${DATA}/shared_prefs; restorecon -R ${DATA}`);
+    sh(`mkdir -p ${DATA}/files/keel-backup ${DATA}/app_webview ${DATA}/shared_prefs; echo '{"kept":1}' > ${DATA}/files/keel-backup/copy.json; ${APP === "waypage" ? `mkdir -p ${DATA}/files/pages/a; echo page > ${DATA}/files/pages/a/page.html; echo '[]' > ${DATA}/files/library.json;` : ""} for f in app_webview/planted shared_prefs/planted.xml files/planted; do echo ${TOKEN} > ${DATA}/$f; done; chown -R ${own} ${DATA}/files ${DATA}/app_webview ${DATA}/shared_prefs; restorecon -R ${DATA}`);
     backup("is_encrypted=true");
     const what = inBackup(); console.log(what);
     assert.ok(what.includes("keel-backup/copy.json") && !/app_webview|shared_prefs|\/sp\/|planted|TOKENS [1-9]/.test(what));
     await newPhone();
     assert.strictEqual(sh(`cat ${DATA}/files/keel-backup/copy.json`).trim(), '{"kept":1}');
+    if (APP === "waypage") assert.strictEqual(sh(`cat ${DATA}/files/pages/a/page.html ${DATA}/files/library.json`).replace(/\s/g, ""), "page[]");
     assert.ok(!sh(`grep -rl SECRETtoken ${DATA} 2>/dev/null`).trim());
   });
   process.exit(failed ? 1 : 0);

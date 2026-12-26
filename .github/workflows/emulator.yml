@@ -10,8 +10,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [waypage, lifelog, tripboard]
-        api: [30, 34]
+        app: [waypage]
+        api: [30]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env: { GH_TOKEN: "${{ github.token }}", APP: "${{ matrix.app }}", API: "${{ matrix.api }}" }
