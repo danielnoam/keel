@@ -66,6 +66,19 @@ test("only a test build can skip waiting for the tests", () => {
   }
 });
 
+// The step itself, with a stand-in for gh.
+test("the IPA goes on a release only from its own commit, or by hand", () => {
+  const { spawnSync } = require("child_process");
+  const step = /name: Attach to the release\n[\s\S]*?run: \|\n([\s\S]*?)\n\n/.exec(flows["keel-ios.yml"])[1].replace(/^ {10}/gm, "");
+  const dir = fs.mkdtempSync(path.join(require("os").tmpdir(), "keel-ipa-"));
+  fs.writeFileSync(path.join(dir, "gh"), '#!/bin/bash\ncase "$1 $2" in "release upload") echo UPLOADED ;; api*) [ -n "$TAG" ] && echo "$TAG" || { echo "{\\"message\\":\\"No commit\\"}"; exit 1; } ;; esac\n', { mode: 0o755 });
+  fs.writeFileSync(path.join(dir, "sleep"), "#!/bin/bash\n", { mode: 0o755 });
+  const a = "a".repeat(40), b = "b".repeat(40);
+  const run = (TAG, event) => { const r = spawnSync("bash", ["-e", "-c", step], { encoding: "utf8", env: { ...process.env, PATH: dir + ":" + process.env.PATH, TAG, GITHUB_SHA: a, GITHUB_EVENT_NAME: event, GITHUB_REPOSITORY: "o/r", V: "1.0.0", APP: "X" } }); return [r.status, r.stdout.includes("UPLOADED")]; };
+  assert.deepStrictEqual([run(a, "push"), run(b, "push"), run(b, "workflow_dispatch"), run("", "push")], [[0, true], [0, false], [0, true], [1, false]]);
+  fs.rmSync(dir, { recursive: true });
+});
+
 test("a merge never cancels a build of main", () => {
   for (const k of ["android", "desktop", "ios"]) assert.ok(flows["keel-" + k + ".yml"].includes("group: " + k + "-${{ github.ref == 'refs/heads/main' && github.run_id || github.ref }}"), k);
   assert.ok(flows["keel-pages.yml"].includes("cancel-in-progress: false"));

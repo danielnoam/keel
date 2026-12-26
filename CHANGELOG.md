@@ -17,6 +17,8 @@
   build at once, with no push after.
 
 ### Fixed
+- `keel-ios.yml`: a merge that isn't a release no longer replaces the
+  release's IPA with unreleased code. Run by hand it still attaches.
 - `keel-ios.yml`: a failed Xcode build stops at the build, and prints the
   compiler's errors.
 - `@capacitor/assets` is pinned.
