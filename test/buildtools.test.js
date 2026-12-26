@@ -203,5 +203,37 @@ else test("sign-apk.sh signs with the app's key, a throwaway without one, and st
   assert.ok(/no key under the alias "trail-notes" \(it has: old\)/.test(log), log);
 });
 
+// sign-ipa.sh with a stand-in for codesign, which keeps what it's given.
+test("sign-ipa.sh signs inside out, each part with its own entitlements", () => {
+  const bin = path.join(tmp, "ipa-bin"), log = path.join(tmp, "codesign.log");
+  fs.mkdirSync(bin);
+  fs.writeFileSync(path.join(bin, "codesign"), '#!/bin/bash\nif [ "$1" = -d ]; then [ -n "$LOSES" ] || echo com.apple.security.application-groups; exit; fi\necho "$*" >> "$LOG"\n', { mode: 0o755 });
+  write("native/App.entitlements", "application-groups");
+  write("native/W.entitlements", "application-groups");
+  const sign = (more, exts, env = {}) => {
+    setConfig(more);
+    fs.rmSync(path.join(dir, "Payload"), { recursive: true, force: true });
+    for (const d of ["Frameworks/A.framework", ...exts.map((e) => "PlugIns/" + e + ".appex")]) fs.mkdirSync(path.join(dir, "Payload/App.app", d), { recursive: true });
+    fs.writeFileSync(log, "");
+    const r = spawnSync("bash", ["tools/sign-ipa.sh", "Payload/App.app"], { cwd: dir, encoding: "utf8", env: { ...process.env, PATH: bin + ":" + process.env.PATH, LOG: log, ...env } });
+    return [r.status, fs.readFileSync(log, "utf8").trim().split("\n").map((l) => l.replace("--force --sign - ", "").replace("Payload/App.app", "")), r.stdout + r.stderr];
+  };
+  assert.deepStrictEqual(sign({}, []).slice(0, 2), [0, ["/Frameworks/A.framework", ""]]);
+  const iosEntitlements = { App: "native/App.entitlements", W: "native/W.entitlements" };
+  assert.deepStrictEqual(sign({ iosEntitlements }, ["W"]).slice(0, 2), [0, ["/Frameworks/A.framework", "--entitlements native/W.entitlements /PlugIns/W.appex", "--entitlements native/App.entitlements "]]);
+  for (const [more, exts, why, env] of [[{}, ["W"], /has none for W/], [{ iosEntitlements }, [], /no W\.appex/], [{ iosEntitlements }, ["W"], /W lost its App Group/, { LOSES: "1" }]]) {
+    const r = sign(more, exts, env);
+    assert.ok(r[0] === 1 && why.test(r[2]), r[2]);
+  }
+});
+
+test("an app's own steps: a command by name, nothing when there's none, and no name that isn't a step", () => {
+  const ask = (k) => spawnSync(process.execPath, [path.join(dir, "tools/app-config.js"), k], { encoding: "utf8" });
+  setConfig({ steps: { androidProject: "echo a && echo b" } });
+  assert.deepStrictEqual([ask("steps.androidProject").stdout, ask("steps.pages").stdout, ask("steps.pages").status], ["echo a && echo b\n", "\n", 0]);
+  for (const steps of [{ android: "x" }, { pages: ["x"] }]) { setConfig({ steps }); assert.throws(() => config(), /steps takes/); assert.strictEqual(ask("steps.pages").status, 1); }
+  setConfig();
+});
+
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log(passed + " passed");

@@ -47,6 +47,25 @@ test("every shared workflow is in the group, and runs only tools an app has", ()
   }
 });
 
+test("every step an app can add has its place, and a config that can't be read stops the build", () => {
+  const src = fs.readFileSync(path.join(ROOT, "tools", "app-config.js"), "utf8");
+  const steps = JSON.parse(/const STEPS = (\[.*\]);/.exec(src)[1]);
+  const used = Object.values(flows).flatMap((y) => [...y.matchAll(/CMD="\$\(node tools\/app-config\.js steps\.(\w+)\)"\n +eval "\$CMD"/g)].map((m) => m[1]));
+  assert.deepStrictEqual(used.sort(), steps.sort());
+  const at = (f, ...parts) => parts.map((p) => { const i = flows[f].indexOf(p); assert.ok(i >= 0, f + ": " + p); return i; }).reduce((a, b) => { assert.ok(a < b, f + ": " + parts); return b; });
+  at("keel-android.yml", "tools/android-manifest.js", "steps.androidProject", "cap sync android", "steps.androidTest", "assembleRelease");
+  at("keel-ios.yml", "steps.iosSetup", "cap add ios", "tools/ios-project.js", "steps.iosProject", "cap sync ios", "tools/sign-ipa.sh");
+  at("keel-desktop.yml", "desktop-files.js ${{ matrix.name }} out", "steps.desktopFiles", "path: out/*");
+  at("keel-pages.yml", "unreleased.js fetch", "steps.pages", "upload-pages-artifact");
+});
+
+test("only a test build can skip waiting for the tests", () => {
+  for (const f of ["keel-android.yml", "keel-ios.yml"]) {
+    assert.ok(flows[f].includes("(inputs.test-builds-wait || github.ref == 'refs/heads/main')"), f);
+    assert.ok(flows[f].includes("(needs.test.result == 'success' || (needs.test.result == 'skipped' && !inputs.test-builds-wait && github.ref != 'refs/heads/main'))"), f);
+  }
+});
+
 test("a merge never cancels a build of main", () => {
   for (const k of ["android", "desktop", "ios"]) assert.ok(flows["keel-" + k + ".yml"].includes("group: " + k + "-${{ github.ref == 'refs/heads/main' && github.run_id || github.ref }}"), k);
   assert.ok(flows["keel-pages.yml"].includes("cancel-in-progress: false"));
