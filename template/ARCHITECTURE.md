@@ -27,13 +27,9 @@ test/csp.test.js     the policy and the code under it (keel's check)
 test/contrast.test.js  every theme's colour pairs pass WCAG AA (keel's check)
 test/keel.test.js    keel's files weren't edited here (from keel)
 server.js            the local server: this computer only (from keel)
-tools/               release.js, keel-sync.js, keel-checks.js, android-version.js (from keel)
-tools/build-www.js   copies sw.js's ASSETS into www/ (phones) or www-desktop/ (desktop), with app-build.json
-tools/android-manifest.js  what the app adds to Capacitor's AndroidManifest.xml
-tools/ios-project.js the iOS project's Info.plist keys and version
-tools/sign-apk.sh    signs the APK with the release key, or a throwaway one
-tools/test-build.sh  a pull request's build on the test-<branch> pre-release
-tools/desktop-files.js  the desktop files under fixed names, and the updater's latest.json
+tools/               release.js, keel-sync.js, keel-checks.js and the build tools (from keel)
+tools/app-build.js   what the app adds to its builds: Android manifest entries, iOS Info.plist keys (keel's tools/app-config.js says what it can hold)
+keel.config.json     the app's name for keel, and the builds' plain settings
 package.json         the native builds' tools only (Capacitor, Tauri)
 capacitor.config.json  the phone apps: id, name, colours
 src-tauri/           the desktop app: one window on the same files, single instance, updater

@@ -12,6 +12,7 @@
 // and the desktop app's GitHub addresses.
 const fs = require("fs");
 const path = require("path");
+const { slugOf, fileOf } = require("./app-config.js");
 
 const KEEL = path.resolve(__dirname, "..");
 const TEMPLATE = path.join(KEEL, "template");
@@ -24,8 +25,8 @@ function names(name, owner = "danielnoam") {
   const idPart = (s) => { const p = s.toLowerCase().replace(/[^a-z0-9]/g, ""); return /^[a-z]/.test(p) ? p : "x" + p; };
   return {
     __NAME__: String(name).trim(),
-    __SLUG__: words.join("-").toLowerCase(),
-    __APPNS__: words.map((w) => w[0].toUpperCase() + w.slice(1)).join(""),
+    __SLUG__: slugOf(name),
+    __APPNS__: fileOf(name),
     __OWNER__: owner,
     __APPID__: "io.github." + idPart(owner) + "." + idPart(words.join("")),
   };

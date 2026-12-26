@@ -34,6 +34,13 @@ serves straight from the repo and the native builds need no extra step.
 | `tools/match-release.js` | Gives a branch's test build the latest release's version on the runner, so Android takes it over the released app |
 | `tools/rebuild-test-builds.js` | After a minor or major release, starts every open pull request's Android test build again (which workflows, from the app's test-builds.yml) |
 | `tools/unreleased.js` | The unreleased channel: `note` in a build of main writes what it is beside the APK or installer (the artifact `unreleased-<kind>`); `fetch <dir>` in the Pages deploy puts the newest of each, with `build.json`, under the site's `unreleased/`. Not on the Releases page; hidden, not private |
+| `tools/app-config.js` | What the build tools ask about the app: `keel.config.json` with its defaults (file name, key alias, what the `test` label builds, the test build's notes), and `tools/app-build.js`, the app's own code for what a value can't say |
+| `tools/build-www.js` | Copies sw.js's ASSETS into `www/` (phones) or `www-desktop/` (`--desktop`), with `app-build.json`; `page()` in the app's app-build.js has the last word on index.html |
+| `tools/android-manifest.js` | The generated Android project: no cloud backup and the updater's permission for every app, then the app's own entries |
+| `tools/ios-project.js` | The generated iOS project: the version, and the app's own Info.plist keys, oldest iOS and file changes |
+| `tools/desktop-files.js` | The desktop app's files under fixed names, and the updater's latest.json |
+| `tools/sign-apk.sh` | Signs the APK with the release key (checked for the right alias) or a throwaway one; one APK per CPU type if the app asks |
+| `tools/test-build.sh` | A labelled pull request's build on its `test-<branch>` pre-release |
 | `tools/android-version.js` | Stamps APP_VERSION into the Android project's versionCode |
 | `tools/keel-sync.js` | Pulls a keel release into an app and checks it |
 | `tools/keel-checks.js` | Checks for an app's tests: WCAG contrast between theme tokens read from its CSS, its Content-Security-Policy and the code under it, each language's table against the words the code uses (missing, stale, broken `{name}`) and UI text set from an English literal, RULES.md's motion rules in its CSS (curves are tokens, nothing animates font-size, padding or margin), long fixed waits in its tests, and dead code (CSS classes and functions nothing uses, a function defined in two files) |
@@ -58,9 +65,14 @@ serves straight from the repo and the native builds need no extra step.
 
 To update: `node tools/keel-sync.js v0.2.0`, look at the diff, commit.
 
-An app expects `tools/build-www.js` to export `appVersion()` (used by
-`android-version.js`), `APP_VERSION` in `src/app.js`, and
+keel expects `APP_VERSION` in `src/app.js`, and `const ASSETS = [...]` and
 `const CACHE = "<app>-v<n>"` in `sw.js`.
+
+`keel.config.json` takes a few more values for the native builds, all with
+defaults (`tools/app-config.js` lists them): Waypage's key is under another
+alias, for one. What takes code (manifest entries, Info.plist keys, a change
+to the bundled page) goes in the app's own `tools/app-build.js`, which keel
+never writes.
 
 ## Starting a new app
 
@@ -85,9 +97,8 @@ Windows and Linux (Tauri), shaped like LifeLog:
   the test labels), CHANGELOG.md, DROPPED.md, `changes/`
 - the native side: `package.json` and its lock (Capacitor 8, Tauri 2),
   `capacitor.config.json`, `src-tauri/` (one window, single instance,
-  updater), `assets/logo.svg`, and the tools the builds run
-  (`build-www.js`, `android-manifest.js`, `ios-project.js`, `sign-apk.sh`,
-  `test-build.sh`, `desktop-files.js`)
+  updater), `assets/logo.svg`, and `tools/app-build.js` for what the app
+  adds to the builds (the tools that run them are keel's, above)
 - the workflows: Tests, Pages after the tests (with the unreleased
   channel's files), Android (the release, and every merge's unreleased build),
   Desktop (Windows, Linux by hand), iOS (by hand), and test builds by
