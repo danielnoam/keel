@@ -54,6 +54,24 @@ test("a file keel gains doesn't write over the app's own, unless it's the same o
   assert.strictEqual(read(app, "tools/build.js"), "keel's");
 });
 
+test("an optional group goes only to an app that asks for it, under its own names, and leaves with the ask", () => {
+  const src = keel("0.1.0", { "server.js": "one", "workflows/a.yml": "a" });
+  fs.writeFileSync(path.join(src, "keel.files.json"), JSON.stringify({ version: "0.1.0", files: ["server.js"], optional: { workflows: { ".github/workflows/keel-a.yml": "workflows/a.yml" } } }));
+  const plain = dir({ "keel.config.json": '{"name":"A"}' }), asks = dir({ "keel.config.json": '{"name":"A","use":["workflows"]}' });
+  sync(src, { root: plain });
+  assert.ok(!fs.existsSync(path.join(plain, ".github")));
+  assert.strictEqual(sync(src, { root: asks }).count, 2);
+  assert.strictEqual(read(asks, ".github/workflows/keel-a.yml"), "a");
+  assert.ok(!fs.existsSync(path.join(asks, "workflows")));
+  fs.writeFileSync(path.join(asks, ".github/workflows/keel-a.yml"), "edited");
+  assert.deepStrictEqual(check(asks).changed, [".github/workflows/keel-a.yml"]);
+  sync(src, { root: asks, force: true });
+  fs.writeFileSync(path.join(asks, "keel.config.json"), '{"name":"A"}');
+  assert.deepStrictEqual(sync(src, { root: asks }).removed, [".github/workflows/keel-a.yml"]);
+  fs.writeFileSync(path.join(asks, "keel.config.json"), '{"name":"A","use":["nope"]}');
+  assert.throws(() => sync(src, { root: asks }), /no optional group nope/);
+});
+
 test("line endings alone are not an edit", () => {
   const app = dir({});
   sync(keel("0.1.0", { "server.js": "a\nb\n" }), { root: app });

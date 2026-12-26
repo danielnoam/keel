@@ -1,5 +1,5 @@
 {
-  "version": "0.22.0",
+  "version": "0.23.0",
   "files": [
     "server.js",
     "src/keel/qr.js",
@@ -30,11 +30,22 @@
     "tools/desktop-files.js",
     "tools/sign-apk.sh",
     "tools/test-build.sh",
+    "tools/test-labels.js",
     "tools/unreleased.js",
     "tools/keel-sync.js",
     "tools/keel-checks.js",
     "test/keel.test.js",
     ".claude/skills/github-pages/SKILL.md",
     "RULES.md"
-  ]
+  ],
+  "optional": {
+    "workflows": {
+      ".github/workflows/keel-android.yml": "workflows/keel-android.yml",
+      ".github/workflows/keel-desktop.yml": "workflows/keel-desktop.yml",
+      ".github/workflows/keel-ios.yml": "workflows/keel-ios.yml",
+      ".github/workflows/keel-pages.yml": "workflows/keel-pages.yml",
+      ".github/workflows/test-builds.yml": "workflows/test-builds.yml",
+      ".github/workflows/auto-merge.yml": "workflows/auto-merge.yml"
+    }
+  }
 }

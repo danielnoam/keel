@@ -42,6 +42,9 @@ test("rebuild-test-builds.js takes every Android test build, with what else its 
   const fs = require("fs"), path = require("path");
   const real = fs.readFileSync(path.join(__dirname, "../template/.github/workflows/test-builds.yml"), "utf8");
   assert.deepStrictEqual(said(real), want, "the template's own test-builds.yml is read the same");
+  const shared = fs.readFileSync(path.join(__dirname, "../workflows/test-builds.yml"), "utf8");
+  const c = { test: ["android", "desktop"], testTitle: "manual testing" };
+  assert.deepStrictEqual(plan(pulls, shared, c).map((p) => p.number + " " + p.flows.join(" ")), [want[0], want[1], "5 android.yml", want[2]], "keel's too");
 });
 
 console.log(passed + " passed");

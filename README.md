@@ -40,6 +40,7 @@ serves straight from the repo and the native builds need no extra step.
 | `tools/ios-project.js` | The generated iOS project: the version, and the app's own Info.plist keys, oldest iOS and file changes |
 | `tools/desktop-files.js` | The desktop app's files under fixed names, and the updater's latest.json |
 | `tools/sign-apk.sh` | Signs the APK with the release key (checked for the right alias) or a throwaway one; one APK per CPU type if the app asks |
+| `tools/test-labels.js` | Which platforms a pull request's labels ask a test build of: the shared workflows' gate, and what test-builds.yml starts |
 | `tools/test-build.sh` | A labelled pull request's build on its `test-<branch>` pre-release |
 | `tools/android-version.js` | Stamps APP_VERSION into the Android project's versionCode |
 | `tools/keel-sync.js` | Pulls a keel release into an app and checks it |
@@ -73,6 +74,38 @@ defaults (`tools/app-config.js` lists them): Waypage's key is under another
 alias, for one. What takes code (manifest entries, Info.plist keys, a change
 to the bundled page) goes in the app's own `tools/app-build.js`, which keel
 never writes.
+
+### The build workflows
+
+Optional: `"use": ["workflows"]` in `keel.config.json` brings the files of
+`workflows/` into the app's `.github/workflows/`. The app keeps a small
+workflow per platform that says when it runs and what it may do, and calls
+keel's:
+
+```yaml
+name: Android app
+on:
+  push:
+    branches: ["**"]
+    paths-ignore: ["**.md", "test/**"]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: read
+  actions: write
+jobs:
+  android:
+    uses: ./.github/workflows/keel-android.yml
+    secrets: inherit
+```
+
+It must be `android.yml`, `ios.yml`, `desktop.yml` and `pages.yml`, since
+labels start them by name, and the app needs its own `tests.yml` with
+`workflow_call`. No `concurrency` in the caller: keel's has it. They are the
+app's own files, not `uses: danielnoam/keel/...`: the secrets stay in its
+repo, a build never depends on another one, and `test/keel.test.js` checks
+them like the rest. There is no place yet for an app's own build steps
+(LifeLog's widgets, Waypage's speech engine).
 
 ## Starting a new app
 

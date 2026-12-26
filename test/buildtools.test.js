@@ -29,7 +29,9 @@ test("the settings have defaults from the name, and refuse what a shell shouldn'
   assert.deepStrictEqual([config().keyAlias, config().file, config().testNote], ["old", "TrailNotes", "Mine."]);
   const ask = (k) => spawnSync(process.execPath, [path.join(dir, "tools/app-config.js"), k], { encoding: "utf8" });
   assert.deepStrictEqual([ask("test").stdout, ask("keyAlias").stdout, ask("nope").status], ["android ios\n", "old\n", 1]);
-  for (const bad of [{ file: "a b" }, { keyAlias: "x;rm" }, { file: "../up" }, { test: ["windows"] }]) { setConfig(bad); assert.throws(() => config()); }
+  for (const bad of [{ file: "a b" }, { keyAlias: "x;rm" }, { file: "../up" }, { test: ["windows"] }, { iconBackground: "red" }, { splashBackground: "#fff; x" }]) { setConfig(bad); assert.throws(() => config()); }
+  setConfig({ iconBackground: "#111111", splashBackgroundDark: "#222222" });
+  assert.deepStrictEqual([config().splashBackground, config().splashBackgroundDark], ["#111111", "#222222"]);
   setConfig();
 });
 
