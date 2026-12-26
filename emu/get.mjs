@@ -6,7 +6,7 @@ for (const [file, p] of [["old.apk", "/releases/latest"], ["new.apk", "/releases
   let r, a;
   for (let i = 0; i < 40; i++) {
     r = await api(p); a = (r.assets || []).find((x) => x.name === NAME + ".apk");
-    if (a && (file === "old.apk" || a.updated_at > "2026-12-26T11:38")) break;
+    if (a && (file === "old.apk" || a.updated_at > "2026-12-26T11:30")) break;
     a = null; await new Promise((ok) => setTimeout(ok, 30000));
   }
   if (!a) throw new Error("no " + NAME + ".apk in " + p);

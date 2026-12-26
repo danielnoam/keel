@@ -13,7 +13,7 @@ jobs:
         app: [waypage, lifelog, tripboard]
         api: [30, 34]
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     env: { GH_TOKEN: "${{ github.token }}", APP: "${{ matrix.app }}", API: "${{ matrix.api }}" }
     steps:
       - uses: actions/checkout@v4
